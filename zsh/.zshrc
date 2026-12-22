@@ -14,6 +14,7 @@ function chpwd() { ls }
 
 export JULIA_NUM_THREADS=auto
 export JULIA_PROJECT="@."
+export DRWATSON_SAFESAVE=true
 export CLAUDE_CODE_SUBAGENT_MODEL="opus"
 export CLAUDE_CODE_SUBAGENT_MODEL_FORCE="1"
 
