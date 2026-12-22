@@ -131,10 +131,15 @@ vim.api.nvim_create_autocmd("ColorScheme", {
 })
 typst_hl()  -- 如果 colorscheme 已經載入了，立即套用一次
 
+local typst_markers = { ".typst-root", ".git" }
 require('typst-preview').setup({
   dependencies_bin = {
     tinymist = vim.fn.stdpath('data') .. '/mason/bin/tinymist',
   },
+  get_root = function(path_of_main_file)
+    return vim.fs.root(path_of_main_file, typst_markers)
+      or vim.fs.dirname(vim.fn.fnamemodify(path_of_main_file, ':p'))
+  end,
 })
 
 -- Autopairs
@@ -192,11 +197,9 @@ vim.api.nvim_create_autocmd("FileType", {
 -- julia-vim needs matchit loaded
 vim.cmd("runtime macros/matchit.vim")
 
--- nvim-tree
-require("nvim-tree").setup({ view = { width = 50 } })
-
 -- Non-VSCode-only plugin setups
 if not vim.g.vscode then
+  require("nvim-tree").setup({ view = { width = 50 } })
   require("mason").setup()
   require("mason-lspconfig").setup({
     ensure_installed = { "ruff", "tinymist" },
@@ -284,6 +287,7 @@ vim.lsp.config("tinymist", {
     settings = {
         typstExtraArgs = { "main.typ" },
     },
+    root_markers = typst_markers,
 })
 
 vim.diagnostic.config({
@@ -292,3 +296,14 @@ vim.diagnostic.config({
   underline = true,
   severity_sort = true,
 })
+
+-- To open links to emails like message://%3C...%3E
+vim.keymap.set("n", "gx", function()
+  local word = vim.fn.expand("<cWORD>")
+  if word:match("^message://") then
+    word = word:gsub("<", "%%3C"):gsub(">", "%%3E")
+    vim.fn.jobstart({ "open", word }, { detach = true })
+  else
+    vim.ui.open(word)
+  end
+end, { desc = "Open URL under cursor" })
