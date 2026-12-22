@@ -1,6 +1,7 @@
 ---
 paths:
   - "**/*.jl"
+  - "**/Project.toml"
 ---
 
 - Always run Julia with `--project=.`.
